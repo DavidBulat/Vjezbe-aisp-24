@@ -1,0 +1,84 @@
+#include <stdio.h>
+#include <stdlib.h> 
+#include <math.h> 
+#include <string.h>
+
+
+typedef struct osoba* position;
+typedef struct osoba{
+    char firstname[20];
+    char lastname[20];
+    int id; 
+    position next;
+
+}osoba;
+
+int readFromFile(position* head);
+int printList(position head);
+int main(){
+    position head = NULL; 
+   
+    if (readFromFile(&head) == -1) {
+        return -1; 
+    }
+
+   
+    printf("Sadržaj liste:\n");
+    printList(head);
+
+    return 0; 
+
+}
+
+int readFromFile(position* head){
+    FILE *fp= fopen("osobe.txt", "r");
+    if(fp==NULL){
+        printf("Error while opening a file!!!\n");
+        return -1;
+    }
+    char firstname[20], lastname[20];
+
+    while(fscanf(fp,"%s %s",firstname,lastname)!=EOF){
+    
+        position newPerson= (position) malloc(sizeof(osoba)); 
+        
+        strcpy(newPerson->lastname, lastname);
+        strcpy(newPerson->firstname, firstname);
+        newPerson->next= NULL; 
+
+        position current = *head; 
+        position previous = NULL;
+        
+
+
+        while(current!=NULL && (strcmp(current->lastname, newPerson->lastname)<0 || 
+        (strcmp(current->lastname, newPerson->lastname)==0 && strcmp(current->firstname, newPerson->firstname)<0))) {
+            previous = current; 
+            current=current->next; 
+
+        }
+        if(previous == NULL) {
+          newPerson->next = *head; 
+          *head = newPerson;      
+        }else{
+            previous->next=newPerson;
+            newPerson->next= current;
+        }
+    }
+    fclose(fp);
+    return 0;
+
+
+}
+
+int printList(position head){
+    if (head == NULL) {
+        printf("Lista je prazna.\n");
+    }
+    position current = head;
+    while (current != NULL) { 
+        printf(" Prezime: %s, Ime: %s\n", current->lastname, current->firstname);
+        current = current->next; 
+    }
+    return 0; 
+}
